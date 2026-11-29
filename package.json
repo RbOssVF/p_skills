@@ -1,0 +1,41 @@
+{
+  "name": "skills-cloud",
+  "version": "1.0.0",
+  "description": "Instalador interactivo de mi colección personal de agent skills (pi, opencode, codex, antigravity, claude) con lockfile y upgrades.",
+  "bin": {
+    "skills-cloud": "bin/pskills.js",
+    "pskills": "bin/pskills.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "pi",
+    "opencode",
+    "codex",
+    "antigravity",
+    "claude"
+  ],
+  "author": "RibinVF",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RibinVF/p_skills.git"
+  },
+  "scripts": {
+    "catalog": "node scripts/generate-catalog.js",
+    "prepublishOnly": "node scripts/generate-catalog.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,6 +1,13 @@
 # 🧰 p_skills
 
+[![npm](https://img.shields.io/npm/v/skills-cloud.svg)](https://www.npmjs.com/package/skills-cloud)
+[![skills](https://img.shields.io/badge/skills-47-blue.svg)](skills/README.md)
+
 **Mi colección personal de skills, reglas y estándares reutilizables para desarrollo de software.**
+
+```bash
+npx skills-cloud
+```
 
 Este repositorio centraliza las skills de agentes de programación que utilizo, las reglas que definen mi forma de trabajar y las configuraciones que puedo reutilizar al iniciar nuevos proyectos.
 
@@ -25,10 +32,120 @@ Aunque el repositorio es público, su propósito principal es servirme como bibl
 ```text
 p_skills/
 ├── README.md
+├── package.json               # CLI instalable con npx (bin: pskills)
+├── bin/
+│   └── pskills.js             # CLI: install, list, status, upgrade, remove
+├── lib/                       # catálogo, lockfile, prompts, agentes, hashing
+├── scripts/
+│   ├── sources.txt            # origen de cada skill (repo@skill de skills.sh)
+│   └── generate-catalog.js    # regenera skills/catalog.json y skills/README.md
 └── skills/
-    ├── ...
-    └── ...
+    ├── README.md              # catálogo legible con fuentes y versiones
+    ├── catalog.json           # índice máquina-legible (hash + versión por skill)
+    ├── languages/             # python, javascript, typescript, dart
+    ├── backend/               # django, fastapi, express, nestjs
+    ├── frontend/              # react, nextjs, tailwind
+    ├── mobile/                # react-native, expo, flutter
+    ├── database/              # postgresql, sqlite, sqlalchemy, prisma
+    ├── api/                   # rest-api, graphql, authentication
+    ├── testing/               # pytest, vitest, playwright
+    └── architecture/          # clean-architecture, simple-architecture
 ```
+
+Cada skill vive en su propia carpeta con un `SKILL.md`:
+
+```text
+skills/<categoría>/<tecnología>/<skill>/
+├── SKILL.md
+└── references/   (opcional)
+```
+
+El catálogo detallado (descripción, autoría y origen de cada skill) está en [`skills/README.md`](skills/README.md).
+
+## 🚀 Instalador propio (`pskills`)
+
+El repositorio incluye una CLI sin dependencias que instala las skills en el agente que elijas, guarda un lockfile y permite actualizar solo lo que cambió.
+
+```bash
+# Instalación interactiva: pregunta agentes y skills
+npx skills-cloud
+
+# Instalación directa
+npx skills-cloud add fastapi vercel-react-best-practices -a pi,codex
+
+# Ver el catálogo y el estado de lo instalado
+npx skills-cloud list
+npx skills-cloud status
+
+# Actualizar (detecta cambios por hash, no por fecha)
+npx skills-cloud upgrade --check
+npx skills-cloud upgrade
+
+# Desinstalar
+npx skills-cloud remove vitest -g
+```
+
+### Agentes soportados
+
+| Agente | Proyecto | Global |
+|---|---|---|
+| `pi` | `.pi/skills/` | `~/.pi/agent/skills/` |
+| `opencode` | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| `codex` | `.agents/skills/` | `~/.agents/skills/` |
+| `antigravity` (`agy`) | `.agents/skills/` | `~/.gemini/config/skills/` |
+| `claude` | `.claude/skills/` | `~/.claude/skills/` |
+
+### Publicación (para que `npx skills-cloud` funcione)
+
+`npx skills-cloud` solo funciona si el paquete existe en el registro de npm. El nombre **`skills-cloud` está libre** (verificado en el registro). Para publicarlo:
+
+```bash
+npm login
+npm publish          # publica "skills-cloud" (publishConfig ya es public)
+```
+
+Después de publicar, `npx skills-cloud` funciona en cualquier máquina. Para nuevas versiones:
+
+```bash
+npm version patch     # o minor / major
+npm publish
+```
+
+#### Error 403 al publicar (2FA)
+
+Si tu cuenta tiene doble factor activado, npm exige un OTP o un token con bypass de 2FA:
+
+```bash
+# Opción A: código del autenticador (30 s)
+npm publish --otp=123456
+
+# Opción B: token granular con "Bypass two-factor authentication" activado
+export NODE_AUTH_TOKEN=npm_xxxxxxxxxxxxxxxx
+npm publish
+```
+
+El token se crea en npmjs.com → Access Tokens → Granular Access Token (permiso *Read and write*, alcance *All packages* si el paquete aún no existe). No lo guardes en el repo ni lo compartas.
+
+Mientras no esté publicado, estas alternativas no usan GitHub:
+
+```bash
+# Instalar la CLI globalmente desde el repo local
+npm install -g .
+skills-cloud
+
+# O ejecutar el tarball empaquetado
+npm pack
+npm exec --package=./skills-cloud-1.0.0.tgz -- skills-cloud
+```
+
+### Control de versiones
+
+- `skills/catalog.json` guarda la versión declarada y un **hash SHA-256 del contenido** de cada skill.
+- Al instalar se escribe `.pskills-lock.json` (o `~/.pskills-lock.json` con `-g`) con el hash, la versión y las rutas por agente.
+- `upgrade` compara el hash del catálogo con el del lockfile y actualiza solo las skills que cambiaron, respetando las que tengan modificaciones locales (`--force` para restaurarlas).
+- `upgrade --check` no escribe nada y sale con código `1` si hay actualizaciones, ideal para CI.
+
+La CLI no tiene dependencias externas: solo Node.js 18+.
 
 La carpeta `skills/` contiene las skills organizadas y gestionadas en el repositorio. Su estructura interna puede evolucionar conforme incorpore nuevas tecnologías.
 
@@ -67,17 +184,16 @@ Los perfiles son independientes y se pueden combinar cuando la arquitectura lo r
 
 ## 📚 Categorías de skills
 
-La colección puede organizarse en las siguientes categorías:
+La colección está organizada en las siguientes categorías:
 
-- **General:** buenas prácticas, código limpio y reutilización.
-- **Backend:** arquitectura, APIs, autenticación, validación y acceso a datos.
-- **Frontend:** componentes, estado, accesibilidad, rendimiento y experiencia de usuario.
-- **Mobile:** arquitectura de aplicaciones, navegación, estado y rendimiento.
-- **Database:** SQL, modelado, transacciones, índices y optimización.
-- **Security:** autorización, protección de datos, gestión de secretos y dependencias.
-- **Testing:** pruebas unitarias, integración y regresión.
-- **DevOps:** Docker, CI/CD, despliegues y configuración de entornos.
-- **Documentation:** documentación técnica, decisiones arquitectónicas y guías de uso.
+- **Languages:** Python, JavaScript, TypeScript y Dart.
+- **Backend:** Django, FastAPI, Express y NestJS.
+- **Frontend:** React, Next.js y Tailwind CSS.
+- **Mobile:** React Native, Expo y Flutter.
+- **Database:** PostgreSQL, SQLite, SQLAlchemy y Prisma.
+- **API:** REST, GraphQL y autenticación.
+- **Testing:** pytest, Vitest y Playwright.
+- **Architecture:** `clean-architecture` y `simple-architecture` (propia, por defecto).
 
 ## 📏 Mis principios de desarrollo
 
@@ -94,7 +210,7 @@ La colección puede organizarse en las siguientes categorías:
 
 ## ⚙️ Uso de skills.sh
 
-La CLI de skills.sh permite consultar, instalar y gestionar skills para agentes de programación compatibles.
+[skills.sh](https://skills.sh/) es la fuente de las skills de terceros de este repositorio. La CLI de skills.sh sirve para buscar e inspeccionar antes de incorporar una skill al catálogo.
 
 ### Consultar skills disponibles
 
@@ -136,6 +252,8 @@ npx skills update
 ```
 
 Los nombres de las skills y los repositorios deben comprobarse en el catálogo antes de instalarlos. No todas las skills están disponibles para todos los agentes.
+
+Para instalar en los proyectos se usa la CLI propia (`pskills`), que copia desde este repositorio y mantiene el lockfile.
 
 Catálogo: https://skills.sh/
 
@@ -181,10 +299,13 @@ Las skills pueden cambiar con el tiempo. Conviene revisar las actualizaciones y 
 
 - [ ] Crear un archivo `AGENTS.md` con mis reglas generales.
 - [ ] Definir reglas reutilizables para backend, frontend y móvil.
-- [ ] Organizar las skills por perfiles de proyecto.
-- [ ] Documentar los comandos de instalación de cada perfil.
+- [x] Organizar las skills por perfiles de proyecto.
+- [x] Documentar los comandos de instalación de cada perfil.
 - [ ] Crear plantillas para nuevos proyectos.
-- [ ] Añadir convenciones de nombres y estructura de carpetas.
+- [x] Añadir convenciones de nombres y estructura de carpetas.
+- [x] Crear un instalador interactivo con lockfile y upgrades (`pskills`).
+- [ ] Publicar el paquete `skills-cloud` en npm para usar `npx skills-cloud`.
+- [ ] Evaluar un instalador alternativo con `curl` para entornos sin Node.js.
 - [ ] Definir estándares de testing, seguridad y documentación.
 - [ ] Registrar las skills verificadas y las que requieren revisión.
 - [ ] Automatizar las comprobaciones de calidad cuando sea conveniente.
