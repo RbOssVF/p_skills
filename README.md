@@ -62,14 +62,32 @@ skills/<categoría>/<tecnología>/<skill>/
 
 El catálogo detallado (descripción, autoría y origen de cada skill) está en [`skills/README.md`](skills/README.md).
 
-## 🚀 Instalador propio (`pskills`)
+## 🚀 Instalador propio (`skills-cloud`)
 
 El repositorio incluye una CLI sin dependencias que instala las skills en el agente que elijas, guarda un lockfile y permite actualizar solo lo que cambió.
 
 ```bash
-# Instalación interactiva: pregunta agentes y skills
 npx skills-cloud
+```
 
+### Interfaz interactiva
+
+Sin argumentos abre un menú con: **Instalar skills**, **Actualizar skills**, **Ver skills instaladas**, **Eliminar skills** y **Salir**.
+
+El flujo de instalación es:
+
+1. **Alcance**: Global (todos los proyectos) o Proyecto actual.
+2. **Agentes**: Pi, OpenCode, Codex, Claude Code y Antigravity (multiselección).
+3. **Categorías**: Backend, Frontend, Mobile, Languages, Database, Testing, Architecture, API.
+4. **Skills**: las tecnologías de las categorías elegidas (Django, FastAPI, Express, NestJS, …) con búsqueda por texto.
+5. **Resumen**: alcance, agentes, skills y total; confirmación `Sí, instalar` / `Cancelar`.
+6. **Resultado**: `✔ Django instalado`, total instalado y `Ejecuta: npx skills-cloud status`.
+
+Cada pantalla se dibuja en el buffer alternativo de la terminal y se limpia al confirmar, así que no se acumulan preguntas ni quedan restos al navegar con las flechas o filtrar.
+
+### Uso directo (sin menú)
+
+```bash
 # Instalación directa
 npx skills-cloud add fastapi vercel-react-best-practices -a pi,codex
 
@@ -97,7 +115,7 @@ npx skills-cloud remove vitest -g
 
 ### Publicación (para que `npx skills-cloud` funcione)
 
-`npx skills-cloud` solo funciona si el paquete existe en el registro de npm. El nombre **`skills-cloud` está libre** (verificado en el registro). Para publicarlo:
+`npx skills-cloud` solo funciona si el paquete existe en el registro de npm. El paquete **`skills-cloud`** ya está publicado (v1.0.2). Para publicar una versión nueva:
 
 ```bash
 npm login

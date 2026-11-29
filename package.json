@@ -1,6 +1,6 @@
 {
   "name": "skills-cloud",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Instalador interactivo de mi colección personal de agent skills (pi, opencode, codex, antigravity, claude) con lockfile y upgrades.",
   "bin": {
     "skills-cloud": "bin/pskills.js",

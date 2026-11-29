@@ -9,18 +9,21 @@ const { loadCatalog, selectSkills, promptOptions } = require('../lib/catalog');
 const { readLock, lockPath } = require('../lib/lock');
 const installer = require('../lib/installer');
 const { multiselect, select, isInteractive, CancelledError } = require('../lib/prompt');
+const { runWizard } = require('../lib/wizard');
 
 const HELP = `
-${ui.bold('pskills')} ${ui.gray('v' + pkg.version)} — instalador de mi colección de agent skills
+${ui.bold('skills-cloud')} ${ui.gray('v' + pkg.version)} — instalador de mi colección de agent skills
 
 ${ui.bold('Uso')}
-  pskills                          Instalación interactiva (agentes + skills)
-  pskills install [refs...]        Instala skills (ids, tecnología o categoría/tecnología)
-  pskills list                     Lista el catálogo
-  pskills status                   Estado de las skills instaladas
-  pskills upgrade [refs...]        Actualiza lo que cambió en el catálogo
-  pskills remove [refs...]         Desinstala skills
-  pskills agents                   Muestra los agentes y sus rutas
+  skills-cloud                     Menú interactivo (instalar, actualizar, ver, eliminar)
+  skills-cloud install [refs...]   Instala skills (ids, tecnología o categoría/tecnología)
+  skills-cloud list                Lista el catálogo
+  skills-cloud status              Estado de las skills instaladas
+  skills-cloud upgrade [refs...]   Actualiza lo que cambió en el catálogo
+  skills-cloud remove [refs...]    Desinstala skills
+  skills-cloud agents              Muestra los agentes y sus rutas
+
+  Alias del binario: pskills
 
 ${ui.bold('Opciones')}
   -a, --agents <lista>   pi,opencode,codex,antigravity,claude  (o "agy")
@@ -184,7 +187,7 @@ async function chooseSkills(opts, catalog) {
   if (opts.refs.length > 0) {
     const { skills, unknown } = selectSkills(catalog, opts.refs);
     if (unknown.length > 0) {
-      throw new Error(`No encontré estas skills: ${unknown.join(', ')}\nUsa "pskills list" para ver el catálogo.`);
+      throw new Error(`No encontré estas skills: ${unknown.join(', ')}\nUsa "skills-cloud list" para ver el catálogo.`);
     }
     if (skills.length === 0) throw new Error('Ninguna skill coincide con la selección.');
     return skills;
@@ -291,7 +294,7 @@ function cmdStatus(opts) {
   }
   const pending = rows.filter((r) => r.state === 'outdated').length;
   console.log('');
-  console.log(pending > 0 ? ui.yellow(`${pending} skill(s) con actualizaciones. Ejecuta: pskills upgrade`) : ui.green('Todo actualizado.'));
+  console.log(pending > 0 ? ui.yellow(`${pending} skill(s) con actualizaciones. Ejecuta: skills-cloud upgrade`) : ui.green('Todo actualizado.'));
 }
 
 function pendingUpdates(report) {
@@ -339,7 +342,7 @@ function cmdUpgrade(opts) {
 function cmdRemove(opts) {
   const catalog = loadCatalog();
   if (!opts.all && opts.refs.length === 0) {
-    throw new Error('Indica qué skills eliminar (ids o patrones) o usa --all. Las skills instaladas están en "pskills status".');
+    throw new Error('Indica qué skills eliminar (ids o patrones) o usa --all. Las skills instaladas están en "skills-cloud status".');
   }
   const agentIds = opts.agents ? parseAgentList(opts.agents) : null;
   const report = installer.remove({
@@ -381,7 +384,7 @@ async function main() {
     opts = parseArgs(process.argv.slice(2));
   } catch (err) {
     console.error(ui.red(err.message));
-    console.error(ui.gray('Usa "pskills --help" para ver las opciones.'));
+    console.error(ui.gray('Usa "skills-cloud --help" para ver las opciones.'));
     process.exitCode = 1;
     return;
   }
@@ -398,6 +401,16 @@ async function main() {
   try {
     switch (opts.command) {
       case null:
+        if (!isInteractive() && !opts.yes && !opts.agents && !opts.skills && opts.refs.length === 0) {
+          console.log(HELP);
+          break;
+        }
+        if (isInteractive() && !opts.yes && !opts.agents && !opts.skills && opts.refs.length === 0) {
+          await runWizard({ root: opts.root });
+        } else {
+          await cmdInstall(opts);
+        }
+        break;
       case 'install':
         await cmdInstall(opts);
         break;

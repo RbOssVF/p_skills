@@ -103,10 +103,12 @@ skills/
 
 ## Instalación
 
-Las skills se instalan con la CLI del repositorio:
+Sin argumentos se abre un menú interactivo (instalar, actualizar, ver y eliminar) que pregunta alcance, agentes, categorías y skills, y confirma antes de escribir.
+
+Las skills también se instalan con la CLI del repositorio:
 
 ```bash
-# Interactivo: elige agentes y skills
+# Menú interactivo
 npx skills-cloud
 
 # O directamente
